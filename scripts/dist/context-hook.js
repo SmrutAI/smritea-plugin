@@ -530,6 +530,40 @@ function PersonaExtractionConfigToJSONTyped(value, ignoreDiscriminator = false) 
     "model": value["model"]
   };
 }
+var DecayConfigFunctionEnum = {
+  None: "none",
+  Exponential: "exponential",
+  Linear: "linear",
+  Gaussian: "gaussian"
+};
+function DecayConfigFromJSON(json) {
+  return DecayConfigFromJSONTyped(json, false);
+}
+function DecayConfigFromJSONTyped(json, ignoreDiscriminator) {
+  if (json == null) {
+    return json;
+  }
+  return {
+    "_function": json["function"],
+    "ratePerDay": json["rate_per_day"] == null ? void 0 : json["rate_per_day"],
+    "scaleDays": json["scale_days"] == null ? void 0 : json["scale_days"],
+    "zeroAfterDays": json["zero_after_days"] == null ? void 0 : json["zero_after_days"]
+  };
+}
+function DecayConfigToJSON(json) {
+  return DecayConfigToJSONTyped(json, false);
+}
+function DecayConfigToJSONTyped(value, ignoreDiscriminator = false) {
+  if (value == null) {
+    return value;
+  }
+  return {
+    "function": value["_function"],
+    "rate_per_day": value["ratePerDay"],
+    "scale_days": value["scaleDays"],
+    "zero_after_days": value["zeroAfterDays"]
+  };
+}
 function RelativeStandingConfigFromJSON(json) {
   return RelativeStandingConfigFromJSONTyped(json, false);
 }
@@ -538,8 +572,7 @@ function RelativeStandingConfigFromJSONTyped(json, ignoreDiscriminator) {
     return json;
   }
   return {
-    "decayFactor": json["decay_factor"] == null ? void 0 : json["decay_factor"],
-    "decayFunction": json["decay_function"] == null ? void 0 : json["decay_function"],
+    "decay": json["decay"] == null ? void 0 : DecayConfigFromJSON(json["decay"]),
     "importance": json["importance"] == null ? void 0 : json["importance"]
   };
 }
@@ -551,8 +584,7 @@ function RelativeStandingConfigToJSONTyped(value, ignoreDiscriminator = false) {
     return value;
   }
   return {
-    "decay_factor": value["decayFactor"],
-    "decay_function": value["decayFunction"],
+    "decay": DecayConfigToJSON(value["decay"]),
     "importance": value["importance"]
   };
 }
@@ -986,6 +1018,40 @@ var SDKMemoryApi = class extends BaseAPI {
     return await response.value();
   }
 };
+var DECAY_PARAMETERS = ["ratePerDay", "zeroAfterDays", "scaleDays"];
+var OWN_PARAMETER = /* @__PURE__ */ new Map([
+  ["none", null],
+  ["exponential", "ratePerDay"],
+  ["linear", "zeroAfterDays"],
+  ["gaussian", "scaleDays"]
+]);
+function validateDecay(decay) {
+  if (decay === void 0) {
+    return;
+  }
+  if (typeof decay !== "object" || decay === null) {
+    throw new TypeError("decay must be an object with a function");
+  }
+  const record = decay;
+  const fn = record.function;
+  if (typeof fn !== "string" || !OWN_PARAMETER.has(fn)) {
+    throw new TypeError(
+      `unknown decay function ${JSON.stringify(fn) ?? String(fn)}: expected none, exponential, linear or gaussian`
+    );
+  }
+  const own = OWN_PARAMETER.get(fn) ?? null;
+  if (own !== null) {
+    const value = record[own];
+    if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
+      throw new TypeError(`decay function '${fn}' requires ${own} to be a finite number greater than 0`);
+    }
+  }
+  for (const name of DECAY_PARAMETERS) {
+    if (name !== own && record[name] !== void 0) {
+      throw new TypeError(`decay function '${fn}' does not take the parameter ${name}`);
+    }
+  }
+}
 var DEFAULT_TIMEOUT_MS = 1e4;
 function combineSignals(timeoutSignal, callerSignal) {
   if (!callerSignal) {
@@ -1093,6 +1159,21 @@ var SmriteaUnprocessableError = class extends SmriteaError {
     Object.setPrototypeOf(this, new.target.prototype);
   }
 };
+function toWireDecay(decay) {
+  if (decay === void 0) {
+    return void 0;
+  }
+  switch (decay.function) {
+    case "none":
+      return { _function: DecayConfigFunctionEnum.None };
+    case "exponential":
+      return { _function: DecayConfigFunctionEnum.Exponential, ratePerDay: decay.ratePerDay };
+    case "linear":
+      return { _function: DecayConfigFunctionEnum.Linear, zeroAfterDays: decay.zeroAfterDays };
+    case "gaussian":
+      return { _function: DecayConfigFunctionEnum.Gaussian, scaleDays: decay.scaleDays };
+  }
+}
 var RETRY_CAP_MS = 3e4;
 var TRACE_ID_PATTERN = /^[A-Za-z0-9._:-]{8,100}$/;
 var TRACE_ID_ERROR_MESSAGE = "trace_id must be 8-100 characters of A-Z, a-z, 0-9, dot, underscore, colon or hyphen";
@@ -1121,6 +1202,7 @@ var SmriteaClient = class {
         throw new SmriteaBadRequestError("metadata must be a plain object (dictionary)", 400);
       }
     }
+    validateDecay(options?.relativeStanding?.decay);
     return this.withRetry(
       () => this.api.createMemory({
         xAppID: this.appId,
@@ -1138,8 +1220,7 @@ var SmriteaClient = class {
           eventOccurredAt: options?.eventOccurredAt,
           relativeStanding: options?.relativeStanding ? {
             importance: options.relativeStanding.importance,
-            decayFactor: options.relativeStanding.decayFactor,
-            decayFunction: options.relativeStanding.decayFunction
+            decay: toWireDecay(options.relativeStanding.decay)
           } : void 0
         }
       })
