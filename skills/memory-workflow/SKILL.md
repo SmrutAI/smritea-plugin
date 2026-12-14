@@ -24,6 +24,8 @@ Call `add_memory` when the user:
 - `agent` — things you (the AI) have learned about the codebase or task
 - `system` — project-level context, architecture decisions, team conventions
 
+Pass `document_identifier` to group related memories under one stable document name.
+
 ---
 
 ## When to Search Memories (`search_memories`)

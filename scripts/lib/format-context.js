@@ -1,7 +1,9 @@
 /**
  * Format SmriTea search results into a <smritea-context> XML block for injection into AI context.
  *
- * @param {Array<{memory?: {content?: string, actorType?: string}, score?: number}>} results
+ * Each memory's `scope.actorType` is the speaker of that memory; it is absent for memories without a speaker.
+ *
+ * @param {Array<{memory?: {content?: string, scope?: {actorType?: string}}, score?: number}>} results
  * @param {{ maxItems?: number }} [options]
  * @returns {string}
  */
@@ -22,7 +24,7 @@ export function formatContext(results, options = {}) {
     const content = result?.memory?.content;
     if (!content) continue;
 
-    const actor = result.memory?.actorType;
+    const actor = result.memory?.scope?.actorType;
     const actorTag = actor ? ` [${actor}]` : '';
     const score = result.score != null ? `${Math.round(result.score * 100)}%` : '?%';
     lines.push(`${actorTag} ${content} [${score}]`);

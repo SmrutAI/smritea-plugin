@@ -36,6 +36,8 @@ After storing, acknowledge: "I'll remember that."
 - `agent` — AI-learned patterns about the codebase
 - `system` — project-level facts and architecture decisions
 
+Pass `document_identifier` to group related memories under one stable document name.
+
 ## When to Search
 
 - Before starting a significant coding task

@@ -234,7 +234,7 @@ function formatContext(results, options = {}) {
     if (count >= maxItems) break;
     const content = result?.memory?.content;
     if (!content) continue;
-    const actor = result.memory?.actorType;
+    const actor = result.memory?.scope?.actorType;
     const actorTag = actor ? ` [${actor}]` : "";
     const score = result.score != null ? `${Math.round(result.score * 100)}%` : "?%";
     lines.push(`${actorTag} ${content} [${score}]`);
@@ -502,6 +502,21 @@ var VoidApiResponse = class {
     return void 0;
   }
 };
+function MemoryMessageInputToJSON(json) {
+  return MemoryMessageInputToJSONTyped(json, false);
+}
+function MemoryMessageInputToJSONTyped(value, ignoreDiscriminator = false) {
+  if (value == null) {
+    return value;
+  }
+  return {
+    "actor_id": value["actorId"],
+    "actor_name": value["actorName"],
+    "actor_type": value["actorType"],
+    "content": value["content"],
+    "event_occurred_at": value["eventOccurredAt"]
+  };
+}
 function PersonaDomainConfigToJSON(json) {
   return PersonaDomainConfigToJSONTyped(json, false);
 }
@@ -588,38 +603,6 @@ function RelativeStandingConfigToJSONTyped(value, ignoreDiscriminator = false) {
     "importance": value["importance"]
   };
 }
-function MemoryScopeFromJSON(json) {
-  return MemoryScopeFromJSONTyped(json, false);
-}
-function MemoryScopeFromJSONTyped(json, ignoreDiscriminator) {
-  if (json == null) {
-    return json;
-  }
-  return {
-    "actorId": json["actor_id"] == null ? void 0 : json["actor_id"],
-    "actorName": json["actor_name"] == null ? void 0 : json["actor_name"],
-    "actorType": json["actor_type"] == null ? void 0 : json["actor_type"],
-    "conversationId": json["conversation_id"] == null ? void 0 : json["conversation_id"],
-    "participantIds": json["participant_ids"] == null ? void 0 : json["participant_ids"],
-    "sourceType": json["source_type"] == null ? void 0 : json["source_type"]
-  };
-}
-function MemoryScopeToJSON(json) {
-  return MemoryScopeToJSONTyped(json, false);
-}
-function MemoryScopeToJSONTyped(value, ignoreDiscriminator = false) {
-  if (value == null) {
-    return value;
-  }
-  return {
-    "actor_id": value["actorId"],
-    "actor_name": value["actorName"],
-    "actor_type": value["actorType"],
-    "conversation_id": value["conversationId"],
-    "participant_ids": value["participantIds"],
-    "source_type": value["sourceType"]
-  };
-}
 function EntityExtractionOverridesToJSON(json) {
   return EntityExtractionOverridesToJSONTyped(json, false);
 }
@@ -649,6 +632,17 @@ function FactExtractionOverridesToJSONTyped(value, ignoreDiscriminator = false) 
     "strategy": value["strategy"]
   };
 }
+function MemoryCreateScopeToJSON(json) {
+  return MemoryCreateScopeToJSONTyped(json, false);
+}
+function MemoryCreateScopeToJSONTyped(value, ignoreDiscriminator = false) {
+  if (value == null) {
+    return value;
+  }
+  return {
+    "document_identifier": value["documentIdentifier"]
+  };
+}
 function CreateMemoryRequestToJSON(json) {
   return CreateMemoryRequestToJSONTyped(json, false);
 }
@@ -657,14 +651,28 @@ function CreateMemoryRequestToJSONTyped(value, ignoreDiscriminator = false) {
     return value;
   }
   return {
-    "content": value["content"],
     "entity_extraction_overrides": EntityExtractionOverridesToJSON(value["entityExtractionOverrides"]),
-    "event_occurred_at": value["eventOccurredAt"],
     "fact_extraction_overrides": FactExtractionOverridesToJSON(value["factExtractionOverrides"]),
+    "messages": value["messages"].map(MemoryMessageInputToJSON),
     "metadata": value["metadata"],
     "persona_extraction_overrides": PersonaExtractionConfigToJSON(value["personaExtractionOverrides"]),
     "relative_standing": RelativeStandingConfigToJSON(value["relativeStanding"]),
-    "scope": MemoryScopeToJSON(value["scope"])
+    "scope": MemoryCreateScopeToJSON(value["scope"])
+  };
+}
+function MemoryResponseScopeFromJSON(json) {
+  return MemoryResponseScopeFromJSONTyped(json, false);
+}
+function MemoryResponseScopeFromJSONTyped(json, ignoreDiscriminator) {
+  if (json == null) {
+    return json;
+  }
+  return {
+    "actorId": json["actor_id"] == null ? void 0 : json["actor_id"],
+    "actorName": json["actor_name"] == null ? void 0 : json["actor_name"],
+    "actorType": json["actor_type"] == null ? void 0 : json["actor_type"],
+    "documentId": json["document_id"] == null ? void 0 : json["document_id"],
+    "sourceType": json["source_type"] == null ? void 0 : json["source_type"]
   };
 }
 function MemoryResponseFromJSON(json) {
@@ -683,7 +691,7 @@ function MemoryResponseFromJSONTyped(json, ignoreDiscriminator) {
     "id": json["id"] == null ? void 0 : json["id"],
     "metadata": json["metadata"] == null ? void 0 : json["metadata"],
     "relativeStanding": json["relative_standing"] == null ? void 0 : RelativeStandingConfigFromJSON(json["relative_standing"]),
-    "scope": json["scope"] == null ? void 0 : MemoryScopeFromJSON(json["scope"]),
+    "scope": json["scope"] == null ? void 0 : MemoryResponseScopeFromJSON(json["scope"]),
     "updatedAt": json["updated_at"] == null ? void 0 : json["updated_at"]
   };
 }
@@ -748,6 +756,73 @@ function CreateMemoryResponseFromJSONTyped(json, ignoreDiscriminator) {
     "updatedCount": json["updated_count"] == null ? void 0 : json["updated_count"]
   };
 }
+function DocumentCreateScopeToJSON(json) {
+  return DocumentCreateScopeToJSONTyped(json, false);
+}
+function DocumentCreateScopeToJSONTyped(value, ignoreDiscriminator = false) {
+  if (value == null) {
+    return value;
+  }
+  return {
+    "document_identifier": value["documentIdentifier"]
+  };
+}
+function DocumentCreateRequestToJSON(json) {
+  return DocumentCreateRequestToJSONTyped(json, false);
+}
+function DocumentCreateRequestToJSONTyped(value, ignoreDiscriminator = false) {
+  if (value == null) {
+    return value;
+  }
+  return {
+    "content": value["content"],
+    "entity_extraction_overrides": EntityExtractionOverridesToJSON(value["entityExtractionOverrides"]),
+    "fact_extraction_overrides": FactExtractionOverridesToJSON(value["factExtractionOverrides"]),
+    "metadata": value["metadata"],
+    "persona_extraction_overrides": PersonaExtractionConfigToJSON(value["personaExtractionOverrides"]),
+    "relative_standing": RelativeStandingConfigToJSON(value["relativeStanding"]),
+    "scope": DocumentCreateScopeToJSON(value["scope"])
+  };
+}
+function DocumentViewFromJSON(json) {
+  return DocumentViewFromJSONTyped(json, false);
+}
+function DocumentViewFromJSONTyped(json, ignoreDiscriminator) {
+  if (json == null) {
+    return json;
+  }
+  return {
+    "contentOmitted": json["content_omitted"] == null ? void 0 : json["content_omitted"],
+    "documentId": json["document_id"] == null ? void 0 : json["document_id"],
+    "documentIdentifier": json["document_identifier"] == null ? void 0 : json["document_identifier"],
+    "kind": json["kind"] == null ? void 0 : json["kind"],
+    "state": json["state"] == null ? void 0 : json["state"],
+    "storageUrl": json["storage_url"] == null ? void 0 : json["storage_url"]
+  };
+}
+function DocumentCreateResponseFromJSON(json) {
+  return DocumentCreateResponseFromJSONTyped(json, false);
+}
+function DocumentCreateResponseFromJSONTyped(json, ignoreDiscriminator) {
+  if (json == null) {
+    return json;
+  }
+  return {
+    "document": json["document"] == null ? void 0 : DocumentViewFromJSON(json["document"])
+  };
+}
+function MemoryFilterScopeToJSON(json) {
+  return MemoryFilterScopeToJSONTyped(json, false);
+}
+function MemoryFilterScopeToJSONTyped(value, ignoreDiscriminator = false) {
+  if (value == null) {
+    return value;
+  }
+  return {
+    "document_id": value["documentId"],
+    "source_type": value["sourceType"]
+  };
+}
 function RerankerTypeToJSON(value) {
   return value;
 }
@@ -764,7 +839,7 @@ function SearchMemoryResultFromJSONTyped(json, ignoreDiscriminator) {
     "content": json["content"] == null ? void 0 : json["content"],
     "id": json["id"] == null ? void 0 : json["id"],
     "metadata": json["metadata"] == null ? void 0 : json["metadata"],
-    "scope": json["scope"] == null ? void 0 : MemoryScopeFromJSON(json["scope"])
+    "scope": json["scope"] == null ? void 0 : MemoryResponseScopeFromJSON(json["scope"])
   };
 }
 function SearchMemoryResponseFromJSON(json) {
@@ -809,12 +884,65 @@ function SearchMemoryRequestToJSONTyped(value, ignoreDiscriminator = false) {
     "method": SearchMethodToJSON(value["method"]),
     "query": value["query"],
     "reranker_type": RerankerTypeToJSON(value["rerankerType"]),
-    "scope": MemoryScopeToJSON(value["scope"]),
+    "scope": MemoryFilterScopeToJSON(value["scope"]),
     "speaker_actor_id": value["speakerActorId"],
     "to_time": value["toTime"],
     "valid_at": value["validAt"]
   };
 }
+var SDKDocumentApi = class extends BaseAPI {
+  /**
+   * Creates request options for sdkCreateDocument without sending the request
+   */
+  async sdkCreateDocumentRequestOpts(requestParameters) {
+    if (requestParameters["xAppID"] == null) {
+      throw new RequiredError(
+        "xAppID",
+        'Required parameter "xAppID" was null or undefined when calling sdkCreateDocument().'
+      );
+    }
+    if (requestParameters["request"] == null) {
+      throw new RequiredError(
+        "request",
+        'Required parameter "request" was null or undefined when calling sdkCreateDocument().'
+      );
+    }
+    const queryParameters = {};
+    const headerParameters = {};
+    headerParameters["Content-Type"] = "application/json";
+    if (requestParameters["xAppID"] != null) {
+      headerParameters["X-App-ID"] = String(requestParameters["xAppID"]);
+    }
+    if (this.configuration && this.configuration.apiKey) {
+      headerParameters["X-API-Key"] = await this.configuration.apiKey("X-API-Key");
+    }
+    let urlPath = `/api/v1/sdk/documents`;
+    return {
+      path: urlPath,
+      method: "POST",
+      headers: headerParameters,
+      query: queryParameters,
+      body: DocumentCreateRequestToJSON(requestParameters["request"])
+    };
+  }
+  /**
+   * Save a document and create its memories with quota and rate limit enforcement
+   * Create a document
+   */
+  async sdkCreateDocumentRaw(requestParameters, initOverrides) {
+    const requestOptions = await this.sdkCreateDocumentRequestOpts(requestParameters);
+    const response = await this.request(requestOptions, initOverrides);
+    return new JSONApiResponse(response, (jsonValue) => DocumentCreateResponseFromJSON(jsonValue));
+  }
+  /**
+   * Save a document and create its memories with quota and rate limit enforcement
+   * Create a document
+   */
+  async sdkCreateDocument(requestParameters, initOverrides) {
+    const response = await this.sdkCreateDocumentRaw(requestParameters, initOverrides);
+    return await response.value();
+  }
+};
 var SDKMemoryApi = class extends BaseAPI {
   /**
    * Creates request options for createMemory without sending the request
@@ -1174,12 +1302,22 @@ function toWireDecay(decay) {
       return { _function: DecayConfigFunctionEnum.Gaussian, scaleDays: decay.scaleDays };
   }
 }
+function toWireRelativeStanding(standing) {
+  if (standing === void 0) {
+    return void 0;
+  }
+  return {
+    importance: standing.importance,
+    decay: toWireDecay(standing.decay)
+  };
+}
 var RETRY_CAP_MS = 3e4;
 var TRACE_ID_PATTERN = /^[A-Za-z0-9._:-]{8,100}$/;
 var TRACE_ID_ERROR_MESSAGE = "trace_id must be 8-100 characters of A-Z, a-z, 0-9, dot, underscore, colon or hyphen";
 var SmriteaClient = class {
   appId;
   api;
+  documentApi;
   maxRetries;
   constructor(config) {
     this.appId = config.appId;
@@ -1194,34 +1332,45 @@ var SmriteaClient = class {
       headers: config.traceId !== void 0 ? { "X-Trace-ID": config.traceId } : void 0
     });
     this.api = new SDKMemoryApi(configuration);
+    this.documentApi = new SDKDocumentApi(configuration);
   }
+  /** Save one document. Calls POST /documents and returns the saved document. */
   async add(content, options) {
-    if (options?.metadata !== void 0) {
-      const m = options.metadata;
-      if (typeof m !== "object" || m === null || Array.isArray(m)) {
-        throw new SmriteaBadRequestError("metadata must be a plain object (dictionary)", 400);
-      }
+    validateDecay(options?.relativeStanding?.decay);
+    this.validateMetadata(options?.metadata);
+    return this.withRetry(
+      () => this.documentApi.sdkCreateDocument({
+        xAppID: this.appId,
+        request: {
+          content,
+          scope: options?.documentIdentifier !== void 0 ? { documentIdentifier: options.documentIdentifier } : void 0,
+          metadata: options?.metadata,
+          relativeStanding: toWireRelativeStanding(options?.relativeStanding)
+        }
+      })
+    );
+  }
+  /** Save a conversation. Calls POST /memories with a non-empty list of messages. */
+  async addConversation(messages, options) {
+    if (!Array.isArray(messages) || messages.length === 0) {
+      throw new SmriteaBadRequestError("messages must be a non-empty list", 400);
     }
     validateDecay(options?.relativeStanding?.decay);
+    this.validateMetadata(options?.metadata);
     return this.withRetry(
       () => this.api.createMemory({
         xAppID: this.appId,
         request: {
-          content,
-          scope: options?.scope ? {
-            actorId: options.scope.actorId,
-            actorType: options.scope.actorType,
-            actorName: options.scope.actorName,
-            conversationId: options.scope.conversationId,
-            sourceType: options.scope.sourceType,
-            participantIds: options.scope.participantIds
-          } : {},
+          messages: messages.map((message) => ({
+            actorId: message.actorId,
+            actorType: message.actorType,
+            content: message.content,
+            actorName: message.actorName,
+            eventOccurredAt: message.eventOccurredAt
+          })),
+          scope: options?.documentIdentifier !== void 0 ? { documentIdentifier: options.documentIdentifier } : void 0,
           metadata: options?.metadata,
-          eventOccurredAt: options?.eventOccurredAt,
-          relativeStanding: options?.relativeStanding ? {
-            importance: options.relativeStanding.importance,
-            decay: toWireDecay(options.relativeStanding.decay)
-          } : void 0
+          relativeStanding: toWireRelativeStanding(options?.relativeStanding)
         }
       })
     );
@@ -1234,10 +1383,7 @@ var SmriteaClient = class {
           query,
           speakerActorId: options?.speakerActorId,
           scope: options?.scope ? {
-            actorId: options.scope.actorId,
-            actorType: options.scope.actorType,
-            conversationId: options.scope.conversationId,
-            participantIds: options.scope.participantIds,
+            documentId: options.scope.documentId,
             sourceType: options.scope.sourceType
           } : void 0,
           limit: options?.limit,
@@ -1270,6 +1416,12 @@ var SmriteaClient = class {
   // ------------------------------------------------------------------
   // Private helpers
   // ------------------------------------------------------------------
+  /** Reject metadata that is not a plain object, before any network call. */
+  validateMetadata(metadata) {
+    if (metadata !== void 0 && (typeof metadata !== "object" || metadata === null || Array.isArray(metadata))) {
+      throw new SmriteaBadRequestError("metadata must be a plain object (dictionary)", 400);
+    }
+  }
   /**
    * Execute fn, retrying on HTTP 429 up to maxRetries times.
    *
