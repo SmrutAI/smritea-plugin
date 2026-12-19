@@ -671,6 +671,7 @@ function MemoryResponseScopeFromJSONTyped(json, ignoreDiscriminator) {
     "actorId": json["actor_id"] == null ? void 0 : json["actor_id"],
     "actorName": json["actor_name"] == null ? void 0 : json["actor_name"],
     "actorType": json["actor_type"] == null ? void 0 : json["actor_type"],
+    "chunkId": json["chunk_id"] == null ? void 0 : json["chunk_id"],
     "documentId": json["document_id"] == null ? void 0 : json["document_id"],
     "sourceType": json["source_type"] == null ? void 0 : json["source_type"]
   };
