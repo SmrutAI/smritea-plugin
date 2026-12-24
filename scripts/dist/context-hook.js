@@ -660,6 +660,64 @@ function CreateMemoryRequestToJSONTyped(value, ignoreDiscriminator = false) {
     "scope": MemoryCreateScopeToJSON(value["scope"])
   };
 }
+function DocumentCreateScopeToJSON(json) {
+  return DocumentCreateScopeToJSONTyped(json, false);
+}
+function DocumentCreateScopeToJSONTyped(value, ignoreDiscriminator = false) {
+  if (value == null) {
+    return value;
+  }
+  return {
+    "document_identifier": value["documentIdentifier"]
+  };
+}
+function DocumentCreateRequestToJSON(json) {
+  return DocumentCreateRequestToJSONTyped(json, false);
+}
+function DocumentCreateRequestToJSONTyped(value, ignoreDiscriminator = false) {
+  if (value == null) {
+    return value;
+  }
+  return {
+    "content": value["content"],
+    "entity_extraction_overrides": EntityExtractionOverridesToJSON(value["entityExtractionOverrides"]),
+    "fact_extraction_overrides": FactExtractionOverridesToJSON(value["factExtractionOverrides"]),
+    "metadata": value["metadata"],
+    "persona_extraction_overrides": PersonaExtractionConfigToJSON(value["personaExtractionOverrides"]),
+    "relative_standing": RelativeStandingConfigToJSON(value["relativeStanding"]),
+    "scope": DocumentCreateScopeToJSON(value["scope"])
+  };
+}
+function IngestionJobStatusFromJSON(json) {
+  return IngestionJobStatusFromJSONTyped(json, false);
+}
+function IngestionJobStatusFromJSONTyped(json, ignoreDiscriminator) {
+  return json;
+}
+function IngestionJobHandleFromJSON(json) {
+  return IngestionJobHandleFromJSONTyped(json, false);
+}
+function IngestionJobHandleFromJSONTyped(json, ignoreDiscriminator) {
+  if (json == null) {
+    return json;
+  }
+  return {
+    "jobId": json["job_id"],
+    "status": IngestionJobStatusFromJSON(json["status"])
+  };
+}
+function MemoryFilterScopeToJSON(json) {
+  return MemoryFilterScopeToJSONTyped(json, false);
+}
+function MemoryFilterScopeToJSONTyped(value, ignoreDiscriminator = false) {
+  if (value == null) {
+    return value;
+  }
+  return {
+    "document_id": value["documentId"],
+    "source_type": value["sourceType"]
+  };
+}
 function MemoryResponseScopeFromJSON(json) {
   return MemoryResponseScopeFromJSONTyped(json, false);
 }
@@ -695,6 +753,9 @@ function MemoryResponseFromJSONTyped(json, ignoreDiscriminator) {
     "scope": json["scope"] == null ? void 0 : MemoryResponseScopeFromJSON(json["scope"]),
     "updatedAt": json["updated_at"] == null ? void 0 : json["updated_at"]
   };
+}
+function RerankerTypeToJSON(value) {
+  return value;
 }
 function StepTraceFromJSON(json) {
   return StepTraceFromJSONTyped(json, false);
@@ -740,92 +801,6 @@ function TraceFromJSONTyped(json, ignoreDiscriminator) {
     "stages": json["stages"] == null ? void 0 : json["stages"].map(StageTraceFromJSON),
     "totalMs": json["total_ms"] == null ? void 0 : json["total_ms"]
   };
-}
-function CreateMemoryResponseFromJSON(json) {
-  return CreateMemoryResponseFromJSONTyped(json, false);
-}
-function CreateMemoryResponseFromJSONTyped(json, ignoreDiscriminator) {
-  if (json == null) {
-    return json;
-  }
-  return {
-    "explainTrace": json["explain_trace"] == null ? void 0 : TraceFromJSON(json["explain_trace"]),
-    "explicitSkip": json["explicit_skip"] == null ? void 0 : json["explicit_skip"],
-    "factsExtracted": json["facts_extracted"] == null ? void 0 : json["facts_extracted"],
-    "memories": json["memories"] == null ? void 0 : json["memories"].map(MemoryResponseFromJSON),
-    "skippedCount": json["skipped_count"] == null ? void 0 : json["skipped_count"],
-    "updatedCount": json["updated_count"] == null ? void 0 : json["updated_count"]
-  };
-}
-function DocumentCreateScopeToJSON(json) {
-  return DocumentCreateScopeToJSONTyped(json, false);
-}
-function DocumentCreateScopeToJSONTyped(value, ignoreDiscriminator = false) {
-  if (value == null) {
-    return value;
-  }
-  return {
-    "document_identifier": value["documentIdentifier"]
-  };
-}
-function DocumentCreateRequestToJSON(json) {
-  return DocumentCreateRequestToJSONTyped(json, false);
-}
-function DocumentCreateRequestToJSONTyped(value, ignoreDiscriminator = false) {
-  if (value == null) {
-    return value;
-  }
-  return {
-    "content": value["content"],
-    "entity_extraction_overrides": EntityExtractionOverridesToJSON(value["entityExtractionOverrides"]),
-    "fact_extraction_overrides": FactExtractionOverridesToJSON(value["factExtractionOverrides"]),
-    "metadata": value["metadata"],
-    "persona_extraction_overrides": PersonaExtractionConfigToJSON(value["personaExtractionOverrides"]),
-    "relative_standing": RelativeStandingConfigToJSON(value["relativeStanding"]),
-    "scope": DocumentCreateScopeToJSON(value["scope"])
-  };
-}
-function DocumentViewFromJSON(json) {
-  return DocumentViewFromJSONTyped(json, false);
-}
-function DocumentViewFromJSONTyped(json, ignoreDiscriminator) {
-  if (json == null) {
-    return json;
-  }
-  return {
-    "contentOmitted": json["content_omitted"] == null ? void 0 : json["content_omitted"],
-    "documentId": json["document_id"] == null ? void 0 : json["document_id"],
-    "documentIdentifier": json["document_identifier"] == null ? void 0 : json["document_identifier"],
-    "kind": json["kind"] == null ? void 0 : json["kind"],
-    "state": json["state"] == null ? void 0 : json["state"],
-    "storageUrl": json["storage_url"] == null ? void 0 : json["storage_url"]
-  };
-}
-function DocumentCreateResponseFromJSON(json) {
-  return DocumentCreateResponseFromJSONTyped(json, false);
-}
-function DocumentCreateResponseFromJSONTyped(json, ignoreDiscriminator) {
-  if (json == null) {
-    return json;
-  }
-  return {
-    "document": json["document"] == null ? void 0 : DocumentViewFromJSON(json["document"])
-  };
-}
-function MemoryFilterScopeToJSON(json) {
-  return MemoryFilterScopeToJSONTyped(json, false);
-}
-function MemoryFilterScopeToJSONTyped(value, ignoreDiscriminator = false) {
-  if (value == null) {
-    return value;
-  }
-  return {
-    "document_id": value["documentId"],
-    "source_type": value["sourceType"]
-  };
-}
-function RerankerTypeToJSON(value) {
-  return value;
 }
 function SearchMemoryResultFromJSON(json) {
   return SearchMemoryResultFromJSONTyped(json, false);
@@ -933,7 +908,7 @@ var SDKDocumentApi = class extends BaseAPI {
   async sdkCreateDocumentRaw(requestParameters, initOverrides) {
     const requestOptions = await this.sdkCreateDocumentRequestOpts(requestParameters);
     const response = await this.request(requestOptions, initOverrides);
-    return new JSONApiResponse(response, (jsonValue) => DocumentCreateResponseFromJSON(jsonValue));
+    return new JSONApiResponse(response, (jsonValue) => IngestionJobHandleFromJSON(jsonValue));
   }
   /**
    * Save a document and create its memories with quota and rate limit enforcement
@@ -986,7 +961,7 @@ var SDKMemoryApi = class extends BaseAPI {
   async createMemoryRaw(requestParameters, initOverrides) {
     const requestOptions = await this.createMemoryRequestOpts(requestParameters);
     const response = await this.request(requestOptions, initOverrides);
-    return new JSONApiResponse(response, (jsonValue) => CreateMemoryResponseFromJSON(jsonValue));
+    return new JSONApiResponse(response, (jsonValue) => IngestionJobHandleFromJSON(jsonValue));
   }
   /**
    * Create a new memory with quota and rate limit enforcement
@@ -1335,7 +1310,7 @@ var SmriteaClient = class {
     this.api = new SDKMemoryApi(configuration);
     this.documentApi = new SDKDocumentApi(configuration);
   }
-  /** Save one document. Calls POST /documents and returns the saved document. */
+  /** Save one document. Calls POST /documents and returns the queued ingestion job handle. */
   async add(content, options) {
     validateDecay(options?.relativeStanding?.decay);
     this.validateMetadata(options?.metadata);
@@ -1351,7 +1326,7 @@ var SmriteaClient = class {
       })
     );
   }
-  /** Save a conversation. Calls POST /memories with a non-empty list of messages. */
+  /** Save a conversation. Calls POST /memories and returns the queued ingestion job handle. */
   async addConversation(messages, options) {
     if (!Array.isArray(messages) || messages.length === 0) {
       throw new SmriteaBadRequestError("messages must be a non-empty list", 400);
