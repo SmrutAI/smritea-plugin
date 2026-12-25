@@ -660,64 +660,6 @@ function CreateMemoryRequestToJSONTyped(value, ignoreDiscriminator = false) {
     "scope": MemoryCreateScopeToJSON(value["scope"])
   };
 }
-function DocumentCreateScopeToJSON(json) {
-  return DocumentCreateScopeToJSONTyped(json, false);
-}
-function DocumentCreateScopeToJSONTyped(value, ignoreDiscriminator = false) {
-  if (value == null) {
-    return value;
-  }
-  return {
-    "document_identifier": value["documentIdentifier"]
-  };
-}
-function DocumentCreateRequestToJSON(json) {
-  return DocumentCreateRequestToJSONTyped(json, false);
-}
-function DocumentCreateRequestToJSONTyped(value, ignoreDiscriminator = false) {
-  if (value == null) {
-    return value;
-  }
-  return {
-    "content": value["content"],
-    "entity_extraction_overrides": EntityExtractionOverridesToJSON(value["entityExtractionOverrides"]),
-    "fact_extraction_overrides": FactExtractionOverridesToJSON(value["factExtractionOverrides"]),
-    "metadata": value["metadata"],
-    "persona_extraction_overrides": PersonaExtractionConfigToJSON(value["personaExtractionOverrides"]),
-    "relative_standing": RelativeStandingConfigToJSON(value["relativeStanding"]),
-    "scope": DocumentCreateScopeToJSON(value["scope"])
-  };
-}
-function IngestionJobStatusFromJSON(json) {
-  return IngestionJobStatusFromJSONTyped(json, false);
-}
-function IngestionJobStatusFromJSONTyped(json, ignoreDiscriminator) {
-  return json;
-}
-function IngestionJobHandleFromJSON(json) {
-  return IngestionJobHandleFromJSONTyped(json, false);
-}
-function IngestionJobHandleFromJSONTyped(json, ignoreDiscriminator) {
-  if (json == null) {
-    return json;
-  }
-  return {
-    "jobId": json["job_id"],
-    "status": IngestionJobStatusFromJSON(json["status"])
-  };
-}
-function MemoryFilterScopeToJSON(json) {
-  return MemoryFilterScopeToJSONTyped(json, false);
-}
-function MemoryFilterScopeToJSONTyped(value, ignoreDiscriminator = false) {
-  if (value == null) {
-    return value;
-  }
-  return {
-    "document_id": value["documentId"],
-    "source_type": value["sourceType"]
-  };
-}
 function MemoryResponseScopeFromJSON(json) {
   return MemoryResponseScopeFromJSONTyped(json, false);
 }
@@ -753,9 +695,6 @@ function MemoryResponseFromJSONTyped(json, ignoreDiscriminator) {
     "scope": json["scope"] == null ? void 0 : MemoryResponseScopeFromJSON(json["scope"]),
     "updatedAt": json["updated_at"] == null ? void 0 : json["updated_at"]
   };
-}
-function RerankerTypeToJSON(value) {
-  return value;
 }
 function StepTraceFromJSON(json) {
   return StepTraceFromJSONTyped(json, false);
@@ -801,6 +740,116 @@ function TraceFromJSONTyped(json, ignoreDiscriminator) {
     "stages": json["stages"] == null ? void 0 : json["stages"].map(StageTraceFromJSON),
     "totalMs": json["total_ms"] == null ? void 0 : json["total_ms"]
   };
+}
+function CreateMemoryResponseFromJSON(json) {
+  return CreateMemoryResponseFromJSONTyped(json, false);
+}
+function CreateMemoryResponseFromJSONTyped(json, ignoreDiscriminator) {
+  if (json == null) {
+    return json;
+  }
+  return {
+    "explainTrace": json["explain_trace"] == null ? void 0 : TraceFromJSON(json["explain_trace"]),
+    "explicitSkip": json["explicit_skip"] == null ? void 0 : json["explicit_skip"],
+    "factsExtracted": json["facts_extracted"] == null ? void 0 : json["facts_extracted"],
+    "memories": json["memories"] == null ? void 0 : json["memories"].map(MemoryResponseFromJSON),
+    "skippedCount": json["skipped_count"] == null ? void 0 : json["skipped_count"],
+    "updatedCount": json["updated_count"] == null ? void 0 : json["updated_count"]
+  };
+}
+function DocumentCreateScopeToJSON(json) {
+  return DocumentCreateScopeToJSONTyped(json, false);
+}
+function DocumentCreateScopeToJSONTyped(value, ignoreDiscriminator = false) {
+  if (value == null) {
+    return value;
+  }
+  return {
+    "document_identifier": value["documentIdentifier"]
+  };
+}
+function DocumentCreateRequestToJSON(json) {
+  return DocumentCreateRequestToJSONTyped(json, false);
+}
+function DocumentCreateRequestToJSONTyped(value, ignoreDiscriminator = false) {
+  if (value == null) {
+    return value;
+  }
+  return {
+    "content": value["content"],
+    "entity_extraction_overrides": EntityExtractionOverridesToJSON(value["entityExtractionOverrides"]),
+    "fact_extraction_overrides": FactExtractionOverridesToJSON(value["factExtractionOverrides"]),
+    "metadata": value["metadata"],
+    "persona_extraction_overrides": PersonaExtractionConfigToJSON(value["personaExtractionOverrides"]),
+    "relative_standing": RelativeStandingConfigToJSON(value["relativeStanding"]),
+    "scope": DocumentCreateScopeToJSON(value["scope"])
+  };
+}
+function DocumentViewFromJSON(json) {
+  return DocumentViewFromJSONTyped(json, false);
+}
+function DocumentViewFromJSONTyped(json, ignoreDiscriminator) {
+  if (json == null) {
+    return json;
+  }
+  return {
+    "contentOmitted": json["content_omitted"] == null ? void 0 : json["content_omitted"],
+    "documentId": json["document_id"] == null ? void 0 : json["document_id"],
+    "documentIdentifier": json["document_identifier"] == null ? void 0 : json["document_identifier"],
+    "kind": json["kind"] == null ? void 0 : json["kind"],
+    "state": json["state"] == null ? void 0 : json["state"],
+    "storageUrl": json["storage_url"] == null ? void 0 : json["storage_url"]
+  };
+}
+function IngestionJobStatusFromJSON(json) {
+  return IngestionJobStatusFromJSONTyped(json, false);
+}
+function IngestionJobStatusFromJSONTyped(json, ignoreDiscriminator) {
+  return json;
+}
+function IngestionJobHandleFromJSON(json) {
+  return IngestionJobHandleFromJSONTyped(json, false);
+}
+function IngestionJobHandleFromJSONTyped(json, ignoreDiscriminator) {
+  if (json == null) {
+    return json;
+  }
+  return {
+    "jobId": json["job_id"],
+    "status": IngestionJobStatusFromJSON(json["status"])
+  };
+}
+function MemoryFilterScopeToJSON(json) {
+  return MemoryFilterScopeToJSONTyped(json, false);
+}
+function MemoryFilterScopeToJSONTyped(value, ignoreDiscriminator = false) {
+  if (value == null) {
+    return value;
+  }
+  return {
+    "document_id": value["documentId"],
+    "source_type": value["sourceType"]
+  };
+}
+function PublicIngestionJobViewFromJSON(json) {
+  return PublicIngestionJobViewFromJSONTyped(json, false);
+}
+function PublicIngestionJobViewFromJSONTyped(json, ignoreDiscriminator) {
+  if (json == null) {
+    return json;
+  }
+  return {
+    "document": json["document"] == null ? void 0 : DocumentViewFromJSON(json["document"]),
+    "documentId": json["document_id"],
+    "error": json["error"] == null ? void 0 : json["error"],
+    "jobId": json["job_id"],
+    "result": json["result"] == null ? void 0 : CreateMemoryResponseFromJSON(json["result"]),
+    "retryable": json["retryable"] == null ? void 0 : json["retryable"],
+    "status": IngestionJobStatusFromJSON(json["status"])
+  };
+}
+function RerankerTypeToJSON(value) {
+  return value;
 }
 function SearchMemoryResultFromJSON(json) {
   return SearchMemoryResultFromJSONTyped(json, false);
@@ -916,6 +965,58 @@ var SDKDocumentApi = class extends BaseAPI {
    */
   async sdkCreateDocument(requestParameters, initOverrides) {
     const response = await this.sdkCreateDocumentRaw(requestParameters, initOverrides);
+    return await response.value();
+  }
+};
+var SDKIngestionJobApi = class extends BaseAPI {
+  /**
+   * Creates request options for getIngestionJob without sending the request
+   */
+  async getIngestionJobRequestOpts(requestParameters) {
+    if (requestParameters["xAppID"] == null) {
+      throw new RequiredError(
+        "xAppID",
+        'Required parameter "xAppID" was null or undefined when calling getIngestionJob().'
+      );
+    }
+    if (requestParameters["id"] == null) {
+      throw new RequiredError(
+        "id",
+        'Required parameter "id" was null or undefined when calling getIngestionJob().'
+      );
+    }
+    const queryParameters = {};
+    const headerParameters = {};
+    if (requestParameters["xAppID"] != null) {
+      headerParameters["X-App-ID"] = String(requestParameters["xAppID"]);
+    }
+    if (this.configuration && this.configuration.apiKey) {
+      headerParameters["X-API-Key"] = await this.configuration.apiKey("X-API-Key");
+    }
+    let urlPath = `/api/v1/sdk/ingestion-jobs/{id}`;
+    urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters["id"])));
+    return {
+      path: urlPath,
+      method: "GET",
+      headers: headerParameters,
+      query: queryParameters
+    };
+  }
+  /**
+   * Get the coarse state of an ingestion job; a failed job carries a customer-safe error and a retryable flag
+   * Get an ingestion job
+   */
+  async getIngestionJobRaw(requestParameters, initOverrides) {
+    const requestOptions = await this.getIngestionJobRequestOpts(requestParameters);
+    const response = await this.request(requestOptions, initOverrides);
+    return new JSONApiResponse(response, (jsonValue) => PublicIngestionJobViewFromJSON(jsonValue));
+  }
+  /**
+   * Get the coarse state of an ingestion job; a failed job carries a customer-safe error and a retryable flag
+   * Get an ingestion job
+   */
+  async getIngestionJob(requestParameters, initOverrides) {
+    const response = await this.getIngestionJobRaw(requestParameters, initOverrides);
     return await response.value();
   }
 };
@@ -1294,6 +1395,7 @@ var SmriteaClient = class {
   appId;
   api;
   documentApi;
+  ingestionJobApi;
   maxRetries;
   constructor(config) {
     this.appId = config.appId;
@@ -1309,8 +1411,13 @@ var SmriteaClient = class {
     });
     this.api = new SDKMemoryApi(configuration);
     this.documentApi = new SDKDocumentApi(configuration);
+    this.ingestionJobApi = new SDKIngestionJobApi(configuration);
   }
-  /** Save one document. Calls POST /documents and returns the queued ingestion job handle. */
+  /**
+   * Save one document. Calls POST /documents and returns an ingestion job handle (not the document id).
+   * A new document gets its own queued job. A duplicate returns the handle of its latest job.
+   * A duplicate with no job throws `SmriteaConflictError` (code `DUPLICATE_DOCUMENT`).
+   */
   async add(content, options) {
     validateDecay(options?.relativeStanding?.decay);
     this.validateMetadata(options?.metadata);
@@ -1326,7 +1433,11 @@ var SmriteaClient = class {
       })
     );
   }
-  /** Save a conversation. Calls POST /memories and returns the queued ingestion job handle. */
+  /**
+   * Save a conversation. Calls POST /memories and returns an ingestion job handle.
+   * A new document gets its own queued job. A duplicate returns the handle of its latest job.
+   * A duplicate with no job throws `SmriteaConflictError` (code `DUPLICATE_DOCUMENT`).
+   */
   async addConversation(messages, options) {
     if (!Array.isArray(messages) || messages.length === 0) {
       throw new SmriteaBadRequestError("messages must be a non-empty list", 400);
@@ -1377,6 +1488,13 @@ var SmriteaClient = class {
   }
   async get(memoryId) {
     return this.withRetry(() => this.api.getMemory({ xAppID: this.appId, memoryId }));
+  }
+  /**
+   * Read the state of one ingestion job. Calls GET /ingestion-jobs/{id} once and returns the job view.
+   * It does not wait: poll it until `status` is `completed` or `failed`.
+   */
+  async getIngestionJob(jobId) {
+    return this.withRetry(() => this.ingestionJobApi.getIngestionJob({ xAppID: this.appId, id: jobId }));
   }
   async delete(memoryId) {
     await this.withRetry(async () => {

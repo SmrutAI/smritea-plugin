@@ -46,4 +46,5 @@ Call `search_memories` when:
 - Keep memories concise and factual — one clear idea per memory
 - Don't store temporary or session-specific context (e.g., "we're currently debugging X")
 - Do store durable facts (preferences, decisions, patterns, conventions)
-- After storing, confirm to the user: "I'll remember that."
+- `add_memory` queues the memory and returns an ingestion job id and status, never the memories. They are created asynchronously and may not be searchable yet.
+- After queuing, confirm to the user: "I've queued that to remember." Never claim the memory exists or quote its id.
