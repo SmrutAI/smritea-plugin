@@ -28,7 +28,11 @@ Call `add_memory` when the user:
 - Says "remember that..." or "keep in mind..."
 - Shares project context that would be useful in future sessions
 
-After storing, acknowledge: "I'll remember that."
+`add_memory` submits once and returns a job handle (job id and status) at once. It does not wait and never returns
+the memories, so a search right after may not find them yet: search later, and never call `add_memory` again for the
+same content. Quick-mode search results are Chunk ids: never pass them to `get_memory` or `delete_memory`.
+
+After submitting, acknowledge: "I've queued that to remember."
 
 ## Actor Types
 

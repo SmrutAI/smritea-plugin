@@ -46,5 +46,7 @@ Call `search_memories` when:
 - Keep memories concise and factual — one clear idea per memory
 - Don't store temporary or session-specific context (e.g., "we're currently debugging X")
 - Do store durable facts (preferences, decisions, patterns, conventions)
-- `add_memory` queues the memory and returns an ingestion job id and status, never the memories. They are created asynchronously and may not be searchable yet.
-- After queuing, confirm to the user: "I've queued that to remember." Never claim the memory exists or quote its id.
+- `add_memory` submits the memory once and returns a job handle (job id and status) at once. It does not wait, and it never returns the memories. They are created asynchronously, so a search right after may not find them yet. Search later.
+- Never call `add_memory` again for the same content, and never quote the job id as a memory id.
+- Quick-mode search results are Chunk ids, not memory ids. Never pass them to `get_memory` or `delete_memory`.
+- After submitting, confirm: "I've queued that to remember." Never claim the memory already exists.
