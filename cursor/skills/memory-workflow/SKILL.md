@@ -48,5 +48,6 @@ Call `search_memories` when:
 - Do store durable facts (preferences, decisions, patterns, conventions)
 - `add_memory` submits the memory once and returns a job handle (job id and status) at once. It does not wait, and it never returns the memories. They are created asynchronously, so a search right after may not find them yet. Search later.
 - Never call `add_memory` again for the same content, and never quote the job id as a memory id.
+- `search_memories` returns the stored text of each match.
 - Quick-mode search results are Chunk ids, not memory ids. Never pass them to `get_memory` or `delete_memory`.
 - After submitting, confirm: "I've queued that to remember." Never claim the memory already exists.

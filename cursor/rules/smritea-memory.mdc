@@ -30,7 +30,7 @@ Call `add_memory` when the user:
 
 `add_memory` submits once and returns a job handle (job id and status) at once. It does not wait and never returns
 the memories, so a search right after may not find them yet: search later, and never call `add_memory` again for the
-same content. Quick-mode search results are Chunk ids: never pass them to `get_memory` or `delete_memory`.
+same content. `search_memories` returns the stored text of each match. Quick-mode search results are Chunk ids: never pass them to `get_memory` or `delete_memory`.
 
 After submitting, acknowledge: "I've queued that to remember."
 
